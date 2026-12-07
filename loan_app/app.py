@@ -3,7 +3,7 @@
 BUS 458 (Honors) Final: Loan Approval and Lender Matching Dashboard
 Team: Andrew Schweitzer and Joy Weeks
 """
-
+import os
 import pickle
 
 import pandas as pd
@@ -12,7 +12,7 @@ import streamlit as st
 # ---------------------------------------------------------
 # 0. SETTINGS YOU MAY EDIT
 # ---------------------------------------------------------
-MODEL_FILE = "my_model.pkl"        # Honors: loan_approval_model.pkl
+MODEL_FILE = os.path.join(os.path.dirname(__file__), "my_model.pkl")        # Honors: loan_approval_model.pkl
 CUTOFF = 0.50                      # the cutoff you justified in section 4.4
 PAYOUT = {"A": 250, "B": 350, "C": 150}   # payout per approved loan
 
