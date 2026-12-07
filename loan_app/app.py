@@ -32,7 +32,11 @@ def load_model():
         return pickle.load(file)
 
 
-model = load_model()
+try:
+    model = load_model()
+except Exception as e:
+    st.error(f"Model failed to load: {repr(e)}")
+    st.stop()
 features = list(model.feature_names_in_)   # the exact columns the model was trained on
 
 # Columns made by get_dummies start with these names
