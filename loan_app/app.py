@@ -62,7 +62,7 @@ def is_yes(text):
 
 def baseline_option(prefix, options):
     """get_dummies(drop_first=True) hides one category; add it back as a choice."""
-    label = {"Lender": "A"}.get(prefix, "Other (baseline)")
+    label = {"Lender": "A", "Employment_Status": "full_time"}.get(prefix, "Other (baseline)")
     return [] if norm(label) in [norm(o) for o in options] else [label]
 
 
