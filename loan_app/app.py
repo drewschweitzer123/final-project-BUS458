@@ -3,6 +3,7 @@
 BUS 458 (Honors) Final: Loan Approval and Lender Matching Dashboard
 Team: Andrew Schweitzer and Joy Weeks
 """
+
 import os
 import pickle
 
@@ -12,7 +13,7 @@ import streamlit as st
 # ---------------------------------------------------------
 # 0. SETTINGS YOU MAY EDIT
 # ---------------------------------------------------------
-MODEL_FILE = os.path.join(os.path.dirname(__file__), "my_model.pkl")        # Honors: loan_approval_model.pkl
+MODEL_FILE = os.path.join(os.path.dirname(__file__), "my_model.pkl")
 CUTOFF = 0.50                      # the cutoff you justified in section 4.4
 PAYOUT = {"A": 250, "B": 350, "C": 150}   # payout per approved loan
 
@@ -167,20 +168,22 @@ if st.button("Evaluate Application", type="primary", use_container_width=True):
                          "Payout": PAYOUT.get(lender, 0),
                          "Expected revenue": p * PAYOUT.get(lender, 0)})
         results = pd.DataFrame(rows).sort_values("Expected revenue", ascending=False)
-        best = results.iloc[0]
+        eligible = results[results["Approval probability"] >= CUTOFF]
 
-        st.write(f"**Best match: Lender {best['Lender']}**, with "
-                 f"{best['Approval probability']*100:.1f}% approval probability "
-                 f"and ${best['Expected revenue']:.2f} expected revenue")
-        if best["Approval probability"] >= CUTOFF:
-            st.success(f"The prediction is: **Approved** 💲 (probability at or above the {CUTOFF:.0%} cutoff)")
+        if eligible.empty:
+            top = results["Approval probability"].max()
+            st.error(f"The prediction is: **Denied** 🚫 No lender reaches the {CUTOFF:.0%} cutoff "
+                     f"(highest approval probability: {top*100:.1f}%). "
+                     "This application is not routed to any lender.")
         else:
-            st.error(f"The prediction is: **Denied** 🚫 (probability below the {CUTOFF:.0%} cutoff)")
-
-        st.dataframe(results.style.format({"Approval probability": "{:.1%}",
-                                           "Payout": "${:,.0f}",
-                                           "Expected revenue": "${:,.2f}"}), hide_index=True)
-        st.bar_chart(results.set_index("Lender")["Expected revenue"])
+            best = eligible.iloc[0]
+            st.success(f"The prediction is: **Approved** 💲 Route to **Lender {best['Lender']}**")
+            st.write(f"{best['Approval probability']*100:.1f}% approval probability "
+                     f"and ${best['Expected revenue']:.2f} expected revenue")
+            st.dataframe(results.style.format({"Approval probability": "{:.1%}",
+                                               "Payout": "${:,.0f}",
+                                               "Expected revenue": "${:,.2f}"}), hide_index=True)
+            st.bar_chart(results.set_index("Lender")["Expected revenue"])
     else:
         p = approval_probability(build_row())
         st.write(f"**Approval probability:** {p*100:.1f}%")
@@ -188,5 +191,3 @@ if st.button("Evaluate Application", type="primary", use_container_width=True):
             st.success("The prediction is: **Approved** 💲")
         else:
             st.error("The prediction is: **Denied** 🚫")
-
-
